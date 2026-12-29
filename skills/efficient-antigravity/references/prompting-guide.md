@@ -14,12 +14,12 @@ A high-velocity prompt contains three components:
 ### Comparison Example
 
 #### ❌ Low-Efficiency Prompt
-> *"Ini pas di-submit error tolong benerin"*
+> *"Submitting the form fails, please fix it."*
 >
 > *Result*: The agent must search across the whole project, guess what was submitted, and spend multiple turns just locating the error.
 
 #### ✅ High-Efficiency Prompt
-> *"Di form create item (`src/pages/items/new.tsx`), pas klik Save muncul 500 dari `POST /api/items`. Potongan lognya: `null value in column title violates not-null constraint`. Tolong tambahkan validasi form sebelum submit tanpa mengubah schema DB."*
+> *"On the create-item form (`src/pages/items/new.tsx`), clicking Save returns 500 from `POST /api/items`. Log snippet: `null value in column title violates not-null constraint`. Add client-side form validation before submit without changing the DB schema."*
 >
 > *Result*: The agent jumps straight to the file and API handler, applies a surgical fix, and verifies it cleanly.
 
@@ -28,7 +28,7 @@ A high-velocity prompt contains three components:
 ## 2. Leverage Built-in Context Features
 
 1. **Active File & Cursor Tracking**: Antigravity sees your active tab and cursor line. You can say:
-   > *"Perbaiki fungsi validasi di file yang sedang saya buka ini."*
+   > *"Fix the validation function in the file I currently have open."*
 2. **Exact Paths / `@filename`**: Mentioning file paths skips exploratory searches.
 3. **Browser & Visual Tasks**: For live web pages or UI checks, use **`/browser`** or describe the URL/flow directly instead of pasting giant HTML dumps. The Browser Subagent interacts with rendered pages and inspects visual state cleanly.
 
@@ -55,4 +55,4 @@ A high-velocity prompt contains three components:
 - **Provide log snippets directly**: Paste the 5–15 relevant error lines from your terminal instead of asking the agent to re-run slow builds just to see the same error.
 - **One task per conversation**: Start a fresh thread when switching to an unrelated topic, or run `/compact` if continuing a long thread.
 - **Don't micromanage waiting**: Let background tasks run; Antigravity wakes up automatically when they finish.
-- **Use Indonesian or English naturally**: Keep technical identifiers (*endpoint, payload, props, query, migration*) exact.
+- **Use any language naturally**: English, Indonesian, or mixed technical prose all work well — keep technical identifiers (*endpoint, payload, props, query, migration*) exact.

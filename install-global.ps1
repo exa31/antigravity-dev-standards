@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = $PSScriptRoot
 $sourceSkillsRoot = Join-Path $repoRoot 'skills'
-$sourceHooksRoot = Join-Path $repoRoot 'hooks'
+$sourceHooksRoot = Join-Path $repoRoot 'extras\safety-hooks'
 $configRoot = Join-Path $env:USERPROFILE '.gemini\config'
 $pluginsRoot = Join-Path $configRoot 'plugins'
 $targetSkillsRoot = Join-Path $configRoot 'skills'
@@ -20,7 +20,7 @@ if (-not (Test-Path (Join-Path $repoRoot 'plugin.json'))) {
 
 New-Item -ItemType Directory -Force -Path $pluginsRoot | Out-Null
 
-# Clean up old loose copies of OUR 7 skills only (never touches unrelated user skills)
+# Clean up old loose copies of OUR skills only (never touches unrelated user skills)
 if (Test-Path $sourceSkillsRoot) {
     $ourSkills = @(Get-ChildItem -Path $sourceSkillsRoot -Directory | Select-Object -ExpandProperty Name)
     foreach ($skillName in $ourSkills) {
@@ -47,12 +47,18 @@ if (Test-Path $pluginDir) {
 
 if ($Copy) {
     New-Item -ItemType Directory -Force -Path $pluginDir | Out-Null
-    Copy-Item -Force (Join-Path $repoRoot 'plugin.json') (Join-Path $pluginDir 'plugin.json')
-    if (Test-Path (Join-Path $repoRoot 'README.md')) {
-        Copy-Item -Force (Join-Path $repoRoot 'README.md') (Join-Path $pluginDir 'README.md')
+    foreach ($file in @('plugin.json', 'README.md', 'LICENSE')) {
+        $srcFile = Join-Path $repoRoot $file
+        if (Test-Path $srcFile) {
+            Copy-Item -Force $srcFile (Join-Path $pluginDir $file)
+        }
     }
-    Copy-Item -Recurse -Force (Join-Path $repoRoot 'rules') (Join-Path $pluginDir 'rules')
-    Copy-Item -Recurse -Force (Join-Path $repoRoot 'skills') (Join-Path $pluginDir 'skills')
+    foreach ($dir in @('assets', 'rules', 'skills')) {
+        $srcDir = Join-Path $repoRoot $dir
+        if (Test-Path $srcDir) {
+            Copy-Item -Recurse -Force $srcDir (Join-Path $pluginDir $dir)
+        }
+    }
     Write-Host "`nCopied dev-standards plugin to $pluginDir" -ForegroundColor Green
 } else {
     New-Item -ItemType Junction -Path $pluginDir -Target $repoRoot | Out-Null
@@ -62,14 +68,18 @@ if ($Copy) {
 
 if ($IncludeHooks) {
     $targetHooksJson = Join-Path $configRoot 'hooks.json'
-    $targetGuardScript = Join-Path $configRoot 'safety-guard.ps1'
+    $targetGuardScript = Join-Path $configRoot 'safety-guard.mjs'
+    $srcHooks = Join-Path $sourceHooksRoot 'hooks.json'
+    if (-not (Test-Path $srcHooks)) {
+        $srcHooks = Join-Path $sourceHooksRoot 'hooks.template.json'
+    }
 
     if (Test-Path $targetHooksJson) {
         Write-Warning "Existing hooks.json detected at $targetHooksJson. Refusing to overwrite."
-        Write-Host "To enable manually, merge the 'setup-safety-guard' entry from '$sourceHooksRoot\hooks.json' into '$targetHooksJson' and copy '$sourceHooksRoot\safety-guard.ps1' to '$configRoot'." -ForegroundColor Yellow
+        Write-Host "To enable manually, merge the 'dev-standards-safety-guard' entry from '$srcHooks' into '$targetHooksJson' and copy '$sourceHooksRoot\safety-guard.mjs' to '$configRoot'." -ForegroundColor Yellow
     } else {
-        Copy-Item -Force (Join-Path $sourceHooksRoot 'hooks.json') $targetHooksJson
-        Copy-Item -Force (Join-Path $sourceHooksRoot 'safety-guard.ps1') $targetGuardScript
-        Write-Host "Installed opt-in safety hooks to $configRoot" -ForegroundColor Green
+        Copy-Item -Force $srcHooks $targetHooksJson
+        Copy-Item -Force (Join-Path $sourceHooksRoot 'safety-guard.mjs') $targetGuardScript
+        Write-Host "Installed cross-platform safety hooks to $configRoot (requires Node.js)" -ForegroundColor Green
     }
 }

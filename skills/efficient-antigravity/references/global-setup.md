@@ -1,10 +1,10 @@
 # Global Installation, Per-Project Setup & Safety Hooks
 
-This repository (`https://github.com/exa31/antigravity-dev-standards`) is packaged as a single native Antigravity plugin (**`dev-standards`**) containing:
+This repository (`https://github.com/exa31/antigravity-dev-standards`) is packaged as a single cross-platform Antigravity plugin (**`dev-standards`**) containing:
 
-- **5 Always-On Rules** (`rules/*.md`) — active on every turn across every workspace where the plugin is enabled.
-- **7 Specialist On-Demand Skills** (`skills/*/SKILL.md`) — loaded progressively only when relevant.
-- **Opt-In Safety Hooks** (`hooks/`) — optional `PreToolUse` guardrails (inactive unless installed explicitly).
+- **6 Always-On Rules** (`rules/*.md`) — active on every turn across every workspace where the plugin is enabled.
+- **21 Specialist On-Demand Skills** (`skills/*/SKILL.md`) — loaded progressively only when relevant.
+- **Opt-In Cross-Platform Safety Hooks** (`extras/safety-hooks/`) — optional Node.js `PreToolUse` guardrails (inactive unless installed explicitly).
 
 ---
 
@@ -21,93 +21,59 @@ git clone https://github.com/exa31/antigravity-dev-standards.git ~/.gemini/confi
 ```
 
 **Update later:**
-```powershell
-git -C "$env:USERPROFILE\.gemini\config\plugins\dev-standards" pull
+```bash
+git -C ~/.gemini/config/plugins/dev-standards pull
 ```
 
 ---
 
 ## 2. Per-Project Install (Share With Teams via Git)
 
-To apply this plugin only to a specific repository (e.g., Project A):
-
 ```bash
-# Recommended: Git submodule
-git submodule add https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
-
-# Alternative: standalone clone
-git clone https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
+# Recommended: Git submodule pinned to release tag
+git submodule add -b main https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
+git -C .agents/plugins/dev-standards checkout v1.1.0
 ```
 
-Teammates cloning Project A run:
+Teammates run:
 ```bash
-git clone --recurse-submodules <project-a-url>
+git clone --recurse-submodules <project-url>
 # or in an existing clone:
 git submodule update --init
 ```
 
 ---
 
-## 3. Local Development Mode (Windows Directory Junction)
+## 3. Local Development Mode (Zero-Copy Link)
 
-When editing this repository locally, link Antigravity directly to your working tree with zero copying:
-
+**Windows PowerShell (Directory Junction):**
 ```powershell
-# Default: creates Directory Junction (~/.gemini/config/plugins/dev-standards -> repo root)
-.\install-global.ps1
+.\install-global.ps1                  # Link (zero-copy)
+.\install-global.ps1 -Copy            # Copy fallback
+.\install-global.ps1 -IncludeHooks    # Opt in to Node.js safety hooks
+```
 
-# Fallback: copy plugin files instead of linking
-.\install-global.ps1 -Copy
-
-# Opt in to global PreToolUse safety hooks
-.\install-global.ps1 -IncludeHooks
+**macOS / Linux (Symlink):**
+```bash
+./install-global.sh                   # Link (zero-copy)
+./install-global.sh --copy            # Copy fallback
+./install-global.sh --include-hooks   # Opt in to Node.js safety hooks
 ```
 
 ---
 
-## 4. Plugin Structure
+## 4. Opt-In Safety Hooks (`extras/safety-hooks/`)
 
-```text
-antigravity-dev-standards/
-├── plugin.json                # Native plugin manifest (name: dev-standards)
-├── README.md
-├── install-global.ps1         # Optional Windows junction/copy helper
-├── rules/                     # 5 always-on rules (trigger: always_on)
-│   ├── edge-case-and-impact-audit.md
-│   ├── no-fluff-clear-comms.md
-│   ├── real-verification-proof.md
-│   ├── reuse-before-writing.md
-│   └── stay-in-lane-and-ask.md
-├── skills/                    # 7 specialist on-demand skills
-│   ├── clean-code-refactor/SKILL.md
-│   ├── creative-ui-design/SKILL.md
-│   ├── doc-architect/SKILL.md
-│   ├── efficient-antigravity/SKILL.md
-│   ├── git-workflow/SKILL.md
-│   ├── root-cause-analysis/SKILL.md
-│   └── secret-and-config-safety/SKILL.md
-└── hooks/                     # Opt-in only (not loaded automatically)
-    ├── hooks.json
-    └── safety-guard.ps1
-```
+Requires **Node.js**. Stored outside the plugin root so `agy plugin validate --strict` passes with zero warnings.
+- **Denies** raw `.env` / `.dev.vars` reads or dumps (allows templates and key-name-only extraction).
+- **Prompts (`ask`)** on destructive Git commands (allowing `--force-with-lease`), destructive DB/filesystem commands (`DROP`, `TRUNCATE`, `migrate reset`, `rm -rf`, `Remove-Item -Recurse -Force`), and explicit new-package installs (allowing lockfile restores such as `npm install`, `npm ci`, `flutter pub get`, `pip install -r`).
+
+If `~/.gemini/config/hooks.json` already exists, the installer refuses to overwrite it — merge the `dev-standards-safety-guard` entry manually and copy `safety-guard.mjs` beside `hooks.json`.
 
 ---
 
-## 5. Opt-In Safety Hooks (`hooks/`)
-
-- **`hooks/hooks.json`**: Registers `setup-safety-guard` on `run_command|read_file`.
-- **`hooks/safety-guard.ps1`**:
-  - **Denies** `read_file` on `.env` / `.dev.vars` secret files (allows `.example`, `.sample`, `.template`).
-  - **Denies** `run_command` attempts to dump raw `.env` / `.dev.vars` contents via `cat`, `type`, `Get-Content`, `gc`, `more`, `head`, or `tail`.
-  - **Prompts (`ask`)** on destructive Git commands (`git push --force`, `git push -f`, `git reset --hard`, `git clean -f`, `--no-verify`).
-  - **Allows** everything else and fails open on unexpected input.
-
-If `$env:USERPROFILE\.gemini\config\hooks.json` already exists, `install-global.ps1 -IncludeHooks` refuses to overwrite it — merge the `setup-safety-guard` entry manually and copy `safety-guard.ps1` beside `hooks.json`.
-
----
-
-## 6. Validation
+## 5. Validation
 
 ```bash
-agy plugin validate https://github.com/exa31/antigravity-dev-standards
+agy plugin validate --strict https://github.com/exa31/antigravity-dev-standards
 ```

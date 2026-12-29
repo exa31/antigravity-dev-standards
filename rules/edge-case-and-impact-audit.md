@@ -18,4 +18,4 @@ Keep asking *"is there another case or connected feature affected?"* until clean
 - **State, timing & partial failure**: Stale tab editing an already-changed status; rapid double-click / retry idempotency; step 1 writes DB then step 2 fails (rollback vs stuck state).
 - **Boundaries & bad input**: `0`, negative, decimals/rounding, empty/whitespace-only, extreme length, Unicode, `null`/`undefined`, timezone/midnight cutoffs.
 - **Connected ripple effects**: Other callers, pages/exports, shared DTOs/validators, DB constraints & soft-delete filters, totals/balances/stock, caches, background jobs, and permissions.
-- **Everyday user POV ("user awam")**: Slow internet spam-clicking, refresh/Back/Forward, 2 tabs at once, messy pasted inputs (spaces, symbols, wrong files), and plain-language actionable error messages.
+- **Everyday / non-technical user POV**: Slow internet spam-clicking, refresh/Back/Forward, 2 tabs at once, messy pasted inputs (spaces, symbols, wrong files), and plain-language actionable error messages.
