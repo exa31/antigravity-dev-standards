@@ -1,0 +1,16 @@
+{
+  "setup-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./safety-guard.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

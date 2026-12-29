@@ -1,0 +1,13 @@
+{
+  "name": "dev-standards",
+  "displayName": "Dev Standards",
+  "version": "1.0.0",
+  "description": "Antigravity engineering standards bundle: 5 always-on rules (edge-case audit, real anti-mock proof, ask-first, reuse-first, no-fluff comms) and 7 on-demand specialist skills.",
+  "author": "exa31",
+  "repository": "https://github.com/exa31/antigravity-dev-standards",
+  "suggestedPrompts": [
+    "Audit this flow for edge cases, cancel-then-readd traps, and connected module impact",
+    "Verify my latest fix under real runtime conditions without mocking internal code",
+    "Review these changes against sibling files to ensure consistent patterns and reuse"
+  ]
+}

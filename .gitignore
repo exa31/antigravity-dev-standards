@@ -1,0 +1,22 @@
+# Local demo HTML files (not part of plugin repo)
+demo.html
+human-craft.html
+lukarasa-analog.html
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.p8
+*.keystore
+*service-account*.json
+*credentials*.json
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
