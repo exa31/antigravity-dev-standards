@@ -68,19 +68,30 @@ git clone https://github.com/exa31/antigravity-dev-standards.git ~/.gemini/confi
 git -C "$env:USERPROFILE\.gemini\config\plugins\dev-standards" pull
 ```
 
-### Option B — Per-Project (share with your team via Git)
+### Option B — Per-Project, Private (keeps project Git 100% clean)
 
-Add as a Git submodule pinned to a release tag (recommended):
+Clone into `.agents/plugins/dev-standards` and hide it locally via `.git/info/exclude` (local-only ignore — never committed and never modifies the team's `.gitignore`):
+
+```bash
+git clone https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
+```
+
+**Hide locally in `.git/info/exclude`:**
+```powershell
+# Windows PowerShell
+Add-Content -Path ".git\info\exclude" -Value "`n.agents/"
+```
+```bash
+# macOS / Linux
+printf "\n.agents/\n" >> .git/info/exclude
+```
+
+> **Tip**: If you want to keep `docs/plans/` or `docs/changes/` private in a team repository as well, add those paths to `.git/info/exclude` too.
+
+*Only if your whole team wants to share this plugin inside Git:*
 ```bash
 git submodule add -b main https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
 git -C .agents/plugins/dev-standards checkout v1.1.0
-```
-
-Teammates cloning your project run:
-```bash
-git clone --recurse-submodules <your-project-url>
-# or in an existing clone:
-git submodule update --init
 ```
 
 ### Option C — Local Development (Zero-Copy Link)

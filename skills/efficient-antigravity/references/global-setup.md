@@ -27,19 +27,30 @@ git -C ~/.gemini/config/plugins/dev-standards pull
 
 ---
 
-## 2. Per-Project Install (Share With Teams via Git)
+## 2. Per-Project Install, Private (Keeps Project Git Clean)
+
+Clone into `.agents/plugins/dev-standards` and hide it locally with `.git/info/exclude` (never committed, never touches the team's `.gitignore`):
 
 ```bash
-# Recommended: Git submodule pinned to release tag
-git submodule add -b main https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
-git -C .agents/plugins/dev-standards checkout v1.1.0
+git clone https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
 ```
 
-Teammates run:
+```powershell
+# Windows PowerShell
+Add-Content -Path ".git\info\exclude" -Value "`n.agents/"
+```
+
 ```bash
-git clone --recurse-submodules <project-url>
-# or in an existing clone:
-git submodule update --init
+# macOS / Linux
+printf "\n.agents/\n" >> .git/info/exclude
+```
+
+> If you also keep `docs/plans/` or `docs/changes/` privately in a team repo, add those paths to `.git/info/exclude` as well.
+
+*Only if your whole team wants to share this plugin inside Git:*
+```bash
+git submodule add -b main https://github.com/exa31/antigravity-dev-standards.git .agents/plugins/dev-standards
+git -C .agents/plugins/dev-standards checkout v1.1.0
 ```
 
 ---
